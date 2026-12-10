@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casamento TiDrey</title>
+    <link rel="icon" type="image/jpg" href="./icon.jpg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="layout-principal">
+        <!-- Foto do lado esquerdo -->
+        <aside class="lado-foto">
+            <img src="./esq.jpg" alt="Foto esquerda">
+        </aside>
+
+        <main class="container">
+            <p class="texto-topo">faltam</p>
+            <h1 id="contador" class="numero-grande">1000</h1>
+            <p class="texto-baixo">passadas de roupa para o casamento</p>
+
+            <button id="btn-diminuir" class="botao">Passei Roupa (-1)</button>
+
+            <section class="historico-container">
+                <h2>Histórico</h2>
+                <ul id="lista-historico" class="lista-historico">
+                    <!-- Os registros aparecerão aqui -->
+                </ul>
+                <button id="btn-resetar" class="botao-secundario">Zerar Tudo</button>
+            </section>
+        </main>
+
+        <!-- Foto do lado direito -->
+        <aside class="lado-foto">
+            <img src="./dir.jpg" alt="Foto direita">
+        </aside>
+    </div>
+
+    <script>
+        const contadorElemento = document.getElementById('contador');
+        const btnDiminuir = document.getElementById('btn-diminuir');
+        const btnResetar = document.getElementById('btn-resetar');
+        const listaHistorico = document.getElementById('lista-historico');
+
+        // Carrega os dados salvos no navegador ou inicia com os valores padrão
+        let contagem = localStorage.getItem('contagemCasamento') !== null 
+            ? parseInt(localStorage.getItem('contagemCasamento')) 
+            : 1000;
+
+        let historico = JSON.parse(localStorage.getItem('historicoCasamento')) || [];
+
+        // Atualiza a tela com os dados iniciais
+        function atualizarTela() {
+            contadorElemento.textContent = contagem;
+            listaHistorico.innerHTML = '';
+
+            if (historico.length === 0) {
+                const itemVazio = document.createElement('li');
+                itemVazio.textContent = 'Nenhum Registro.';
+                itemVazio.classList.add('vazio');
+                listaHistorico.appendChild(itemVazio);
+                return;
+            }
+
+            // Mostra os cliques mais recentes primeiro
+            historico.slice().reverse().forEach(registro => {
+                const li = document.createElement('li');
+                li.textContent = `Passei a roupa em: ${registro.data} (Restavam: ${registro.restante})`;
+                listaHistorico.appendChild(li);
+            });
+        }
+
+        // Ação ao clicar no botão principal
+        btnDiminuir.addEventListener('click', () => {
+            if (contagem > 0) {
+                contagem--;
+                
+                const agora = new Date();
+                const dataFormatada = agora.toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                historico.push({
+                    data: dataFormatada,
+                    restante: contagem
+                });
+
+                // Salva no navegador
+                localStorage.setItem('contagemCasamento', contagem);
+                localStorage.setItem('historicoCasamento', JSON.stringify(historico));
+
+                atualizarTela();
+            } else {
+                alert('Parabéns! Chegou a hora do Casamento!');
+            }
+        });
+
+        // Ação para reiniciar a contagem com verificação de senha
+        btnResetar.addEventListener('click', () => {
+            const senhaDigitada = prompt('Digite a senha para zerar a contagem e o histórico:');
+            
+            // Verifica se o usuário não clicou em "Cancelar"
+            if (senhaDigitada === null) {
+                return;
+            }
+
+            if (senhaDigitada === 'loveintheair') {
+                contagem = 1000;
+                historico = [];
+                localStorage.setItem('contagemCasamento', contagem);
+                localStorage.setItem('historicoCasamento', JSON.stringify(historico));
+                atualizarTela();
+                alert('Contagem reiniciada com sucesso!');
+            } else {
+                alert('Senha incorreta! Os dados foram mantidos.');
+            }
+        });
+
+        // Inicializa a visualização
+        atualizarTela();
+    </script>
+
+</body>
+</html>

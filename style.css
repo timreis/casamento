@@ -1,0 +1,168 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #e90b0b;
+    color: #ece5e5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Alinha foto esquerda + contador central + foto direita */
+.layout-principal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    max-width: 1200px;
+    width: 100%;
+}
+
+/* Molduras das fotos seguindo o mesmo estilo da caixa central */
+.lado-foto {
+    flex: 1;
+    max-width: 300px;
+    height: 450px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgb(228, 207, 207);
+    background-color: #000000;
+    padding: 10px;
+}
+
+.lado-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+}
+
+.container {
+    background-color: #000000;
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgb(228, 207, 207);
+    text-align: center;
+    max-width: 450px;
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.texto-topo {
+    font-size: 1.4rem;
+    color: #ece5e5;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.numero-grande {
+    font-size: 6rem;
+    font-weight: 800;
+    color: #e4b007;
+    line-height: 1.1;
+    margin: 10px 0;
+}
+
+.texto-baixo {
+    font-size: 1.3rem;
+    color: #ece5e5;
+    margin-bottom: 30px;
+}
+
+.botao {
+    background-color: #e4b007;
+    color: rgb(0, 0, 0);
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    width: 100%;
+}
+
+.botao:hover {
+    background-color: #e90b0b;
+}
+
+.botao:active {
+    transform: scale(0.98);
+}
+
+.historico-container {
+    margin-top: 40px;
+    padding-top: 25px;
+    border-top: 1px solid #e4b007;
+    text-align: left;
+}
+
+.historico-container h2 {
+    font-size: 1.2rem;
+    color: #ece5e5;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.lista-historico {
+    list-style: none;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #e4b007;
+}
+
+.lista-historico li {
+    padding: 8px 10px;
+    border-bottom: 1px solid #eaeaea;
+    font-size: 0.95rem;
+    color: #000000;
+}
+
+.lista-historico li:last-child {
+    border-bottom: none;
+}
+
+.lista-historico li.vazio {
+    text-align: center;
+    color: #000000;
+    font-style: italic;
+}
+
+.botao-secundario {
+    display: block;
+    margin: 15px auto 0;
+    background: none;
+    border: none;
+    color: #e4b007;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.botao-secundario:hover {
+    color: #e90b0b;
+}
+
+/* Empilha no celular para não espremer o contador */
+@media (max-width: 950px) {
+    .layout-principal {
+        flex-direction: column;
+    }
+
+    .lado-foto {
+        max-width: 450px;
+        width: 100%;
+        height: 300px;
+    }
+}
