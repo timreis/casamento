@@ -17,15 +17,15 @@
 
         <main class="container">
             <p class="texto-topo">faltam</p>
-            <h1 id="contador" class="numero-grande">1000</h1>
+            <h1 id="contador" class="numero-grande">...</h1>
             <p class="texto-baixo">passadas de roupa para o casamento</p>
 
-            <button id="btn-diminuir" class="botao">Passei Roupa (-1)</button>
+            <button id="btn-diminuir" class="botao" disabled>Carregando...</button>
 
             <section class="historico-container">
                 <h2>Histórico</h2>
                 <ul id="lista-historico" class="lista-historico">
-                    <!-- Os registros aparecerão aqui -->
+                    <li class="vazio">Carregando histórico...</li>
                 </ul>
                 <button id="btn-resetar" class="botao-secundario">Zerar Tudo</button>
             </section>
@@ -38,19 +38,54 @@
     </div>
 
     <script>
+        // COLE AQUI A URL DO SEU FIREBASE (sem a barra / no final)
+        const FIREBASE_URL = "https://casamento-tidrey-default-rtdb.firebaseio.com";
+        const ENDPOINT = `${FIREBASE_URL}/dados.json`;
+
         const contadorElemento = document.getElementById('contador');
         const btnDiminuir = document.getElementById('btn-diminuir');
         const btnResetar = document.getElementById('btn-resetar');
         const listaHistorico = document.getElementById('lista-historico');
 
-        // Carrega os dados salvos no navegador ou inicia com os valores padrão
-        let contagem = localStorage.getItem('contagemCasamento') !== null 
-            ? parseInt(localStorage.getItem('contagemCasamento')) 
-            : 1000;
+        let contagem = 1000;
+        let historico = [];
 
-        let historico = JSON.parse(localStorage.getItem('historicoCasamento')) || [];
+        // Busca os dados salvos na nuvem ao abrir a página
+        async function carregarDados() {
+            try {
+                const resposta = await fetch(ENDPOINT);
+                const dados = await resposta.json();
 
-        // Atualiza a tela com os dados iniciais
+                if (dados && dados.contagem !== undefined) {
+                    contagem = dados.contagem;
+                    historico = dados.historico || [];
+                } else {
+                    // Se for o primeiro acesso da história, cria os dados iniciais na nuvem
+                    await salvarDados();
+                }
+
+                btnDiminuir.disabled = false;
+                btnDiminuir.textContent = "Passei Roupa (-1)";
+                atualizarTela();
+            } catch (erro) {
+                console.error("Erro ao carregar:", erro);
+                contadorElemento.textContent = "Erro";
+                alert("Não foi possível conectar ao banco de dados. Verifique a URL do Firebase.");
+            }
+        }
+
+        // Salva os dados na nuvem
+        async function salvarDados() {
+            await fetch(ENDPOINT, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contagem: contagem,
+                    historico: historico
+                })
+            });
+        }
+
         function atualizarTela() {
             contadorElemento.textContent = contagem;
             listaHistorico.innerHTML = '';
@@ -63,7 +98,6 @@
                 return;
             }
 
-            // Mostra os cliques mais recentes primeiro
             historico.slice().reverse().forEach(registro => {
                 const li = document.createElement('li');
                 li.textContent = `Passei a roupa em: ${registro.data} (Restavam: ${registro.restante})`;
@@ -72,8 +106,11 @@
         }
 
         // Ação ao clicar no botão principal
-        btnDiminuir.addEventListener('click', () => {
+        btnDiminuir.addEventListener('click', async () => {
             if (contagem > 0) {
+                btnDiminuir.disabled = true;
+                btnDiminuir.textContent = "Salvando...";
+
                 contagem--;
                 
                 const agora = new Date();
@@ -90,30 +127,26 @@
                     restante: contagem
                 });
 
-                // Salva no navegador
-                localStorage.setItem('contagemCasamento', contagem);
-                localStorage.setItem('historicoCasamento', JSON.stringify(historico));
-
+                await salvarDados();
                 atualizarTela();
+
+                btnDiminuir.disabled = false;
+                btnDiminuir.textContent = "Passei Roupa (-1)";
             } else {
                 alert('Parabéns! Chegou a hora do Casamento!');
             }
         });
 
         // Ação para reiniciar a contagem com verificação de senha
-        btnResetar.addEventListener('click', () => {
+        btnResetar.addEventListener('click', async () => {
             const senhaDigitada = prompt('Digite a senha para zerar a contagem e o histórico:');
             
-            // Verifica se o usuário não clicou em "Cancelar"
-            if (senhaDigitada === null) {
-                return;
-            }
+            if (senhaDigitada === null) return;
 
             if (senhaDigitada === 'loveintheair') {
                 contagem = 1000;
                 historico = [];
-                localStorage.setItem('contagemCasamento', contagem);
-                localStorage.setItem('historicoCasamento', JSON.stringify(historico));
+                await salvarDados();
                 atualizarTela();
                 alert('Contagem reiniciada com sucesso!');
             } else {
@@ -121,8 +154,8 @@
             }
         });
 
-        // Inicializa a visualização
-        atualizarTela();
+        // Inicia buscando os dados da nuvem
+        carregarDados();
     </script>
 
 </body>
